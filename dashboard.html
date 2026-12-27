@@ -16,7 +16,7 @@
   ║    top:    photo stack | clock | (empty)               ║
   ║    bottom: 7-day week | upcoming weekends                 ║
   ║                                                          ║
-  ║  BACKGROUND: embedded JPEG in .bg (painting-bg.jpg)     ║
+  ║  BACKGROUND: embedded JPEG in .bg                      ║
   ║  CONFIG: edit CONFIG and GCAL in the first <script>.     ║
   ║  PHOTOS: edit CONFIG.photos.                             ║
   ║  MEAL PLAN: all-day events in the main calendar whose    ║
@@ -164,10 +164,6 @@
     .photo-item.polaroid .photo-border { padding: 6px 6px 40px 6px; }
     .photo-inner { display: block; object-fit: cover; }
 
-    /* ── Monkey Walker ── */
-    #monkeyWalker { display: none; position: fixed; bottom: 6%; left: 0; z-index: 500; width: 340px; pointer-events: none; will-change: transform; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-    @keyframes monkeyWalk { 0% { transform: translateX(110vw); } 100% { transform: translateX(-360px); } }
-    #monkeyWalker.walking { animation: monkeyWalk 18s linear forwards; }
   </style>
 </head>
 <body>
@@ -759,24 +755,6 @@ setInterval(()=>location.reload(), 30*60*1000);
     });
   </script>
 
-  <!-- ── Monkey Walker ── -->
-  <video id="monkeyWalker" src="./monkey.webm" muted playsinline preload="auto" loop></video>
-
-  <script>
-    function walkMonkey() {
-      const m = document.getElementById('monkeyWalker');
-      m.classList.remove('walking');
-      m.style.display = 'block';
-      m.currentTime = 0;
-      m.play();
-      void m.offsetWidth;
-      m.classList.add('walking');
-      setTimeout(() => { m.style.display = 'none'; m.classList.remove('walking'); m.pause(); }, 18500);
-      const next = 55000 + Math.random() * 35000;
-      setTimeout(walkMonkey, next);
-    }
-    setTimeout(walkMonkey, 10000);
-  </script>
 
 </body>
 </html>
