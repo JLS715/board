@@ -664,8 +664,8 @@ fetchWeather();    setInterval(fetchWeather, CONFIG.weatherRefreshMs);
 fetchCalendar();   setInterval(fetchCalendar, GCAL.refreshMs);
 renderMonth();
 
-/* Auto-refresh page every 30 min */
-setInterval(()=>location.reload(), 30*60*1000);
+/* Auto-refresh every 30 min, with a cache-busting query so new deploys land promptly */
+setInterval(()=>location.replace(location.pathname + '?t=' + Date.now()), 30*60*1000);
 </script>
 
   <!-- ── API Key Settings Overlay ── -->
