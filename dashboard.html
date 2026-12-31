@@ -69,7 +69,7 @@
                     box-shadow: 0 10px 40px rgba(0,0,0,0.35), 0 0 0 10px #c9a24a, 0 0 0 12px #8a6a2a; }
     .cell-week   { grid-column: 1 / 3; grid-row: 1; min-width: 0; min-height: 0; }
     .cell-month  { grid-column: 1; grid-row: 2; min-width: 0; min-height: 0; display: flex; align-items: center; }
-    .cell-photos { grid-column: 2; grid-row: 2; min-width: 0; min-height: 0; position: relative; }
+    .cell-photos { grid-column: 2; grid-row: 2; min-width: 0; min-height: 0; position: relative; overflow: visible; z-index: 5; }
 
     .card {
       backdrop-filter: blur(6px);
@@ -150,7 +150,7 @@
     .wk-empty { color: var(--ink-dim); font-size: 22px; font-style: italic; text-align: center; margin-top: 20px; }
 
     /* ═══ PHOTO STACK ═══ */
-    .photos { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+    .photos { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: visible; }
     .stack-scale { width: 475px; height: 475px; transform-origin: center center; }
     .stack-container { position: relative; width: 475px; height: 475px; }
     .photo-item { position: absolute; left: 50%; top: 50%; transform-origin: center center; will-change: transform, opacity; }
@@ -570,7 +570,7 @@ function fitStack() {
   const cell = document.querySelector('.cell-photos');
   // Scale the 475px stack to the cell, then nudge it down/right so it sits
   // off the corner. Tweak STACK_SCALE / STACK_SHIFT_X / STACK_SHIFT_Y to taste.
-  const STACK_SCALE = 1.0, STACK_SHIFT_X = 0.0, STACK_SHIFT_Y = 0.0;
+  const STACK_SCALE = 1.2, STACK_SHIFT_X = 0.0, STACK_SHIFT_Y = -0.08;
   const s  = Math.min(cell.clientWidth, cell.clientHeight) / 475 * STACK_SCALE;
   const tx = Math.round(cell.clientWidth  * STACK_SHIFT_X);
   const ty = Math.round(cell.clientHeight * STACK_SHIFT_Y);
