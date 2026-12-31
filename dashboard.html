@@ -32,7 +32,7 @@
       --gap: 32px;
       --card: rgba(44, 78, 74, 0.80);
       --gold: #FFD77A;
-      --photos-h: 960px;   /* height of the photo stack band */
+      --photos-h: 66%;   /* height of the photo stack band (share of the column) */
     }
 
     html, body {
@@ -56,21 +56,20 @@
       height: 100vh;
       padding: var(--pad);
       display: grid;
-      grid-template-columns: 1100px 980px 1fr;   /* clock+art | week | photos+weekends */
+      grid-template-columns: 33fr 67fr;   /* clock+art | week over (upcoming + photos) */
       grid-template-rows: 1fr;
       gap: var(--gap);
     }
     .cell { min-width: 0; min-height: 0; position: relative; }
     .col-left  { display: flex; flex-direction: column; gap: var(--gap); min-height: 0; }
-    .col-mid   { min-height: 0; }
-    .col-right { display: flex; flex-direction: column; gap: var(--gap); min-height: 0; }
+    .col-right { display: grid; grid-template-rows: 52fr 48fr; grid-template-columns: 40fr 60fr; gap: var(--gap); min-height: 0; }
     .cell-clock  { flex: 0 0 auto; display: flex; justify-content: center; }
     .cell-art    { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
     .cell-art img { max-width: 100%; max-height: 100%; display: block; border-radius: 6px;
                     box-shadow: 0 10px 40px rgba(0,0,0,0.35), 0 0 0 10px #c9a24a, 0 0 0 12px #8a6a2a; }
-    .cell-photos { flex: 0 0 var(--photos-h, 760px); min-width: 0; position: relative; }
-    .cell-week   { height: 100%; min-height: 0; }
-    .cell-month  { flex: 1 1 auto; min-height: 0; }
+    .cell-week   { grid-column: 1 / 3; grid-row: 1; min-width: 0; min-height: 0; }
+    .cell-month  { grid-column: 1; grid-row: 2; min-width: 0; min-height: 0; }
+    .cell-photos { grid-column: 2; grid-row: 2; min-width: 0; min-height: 0; position: relative; }
 
     .card {
       backdrop-filter: blur(6px);
@@ -97,42 +96,36 @@
     .clock-ampm { font-size: 3.4vh; font-weight: 500; vertical-align: super; margin-left: 6px; opacity: 0.75; }
     .clock-date { font-size: 2.6vh; font-weight: 700; margin-top: 14px; letter-spacing: 0.03em; }
 
-    /* ═══ WEEK — 7 horizontal day bars ═══ */
+    /* ═══ WEEK — 7 day columns ═══ */
     .week {
       width: 100%; height: 100%;
-      padding: 14px 18px;
-      display: flex; flex-direction: column; gap: 6px;
+      padding: 18px 20px;
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px;
       overflow: hidden;
       background: #d3d8b9;   /* the lightest grass green, lifted so black text reads */
       --ink: #111; --ink-dim: rgba(0,0,0,0.7); --ink-faint: rgba(0,0,0,0.55);
     }
-    .day-row {
-      flex: 1 1 0; min-height: 0;
-      display: grid; grid-template-columns: 96px 1fr 190px; gap: 14px; align-items: center;
-      padding: 10px 16px; border-radius: 12px;
-      background: rgba(255,255,255,0.45);
-    }
-    .day-row.is-today { background: rgba(255,255,255,0.9); }
-    .day-id   { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; align-self: start; padding-top: 6px; }
-    .day-ltr  { font-size: 40px; font-weight: 500; color: var(--ink); line-height: 1; letter-spacing: 0.02em; }
-    .day-dnum { font-size: 19px; font-weight: 600; color: var(--ink-faint); letter-spacing: 0.02em; }
+    .day-col { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 10px 10px 8px; border-radius: 12px; background: rgba(255,255,255,0.45); }
+    .day-col.is-today { background: rgba(255,255,255,0.9); }
+    .day-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(0,0,0,0.15); flex-shrink: 0; }
+    .day-id   { display: flex; align-items: baseline; gap: 8px; }
+    .day-ltr  { font-size: 40px; font-weight: 500; color: var(--ink); line-height: 1; }
+    .day-dnum { font-size: 19px; font-weight: 600; color: var(--ink-faint); }
     .is-today .day-ltr, .is-today .day-dnum { color: #8a4414; }
-    .day-evs  { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; justify-content: center; overflow: hidden; min-width: 0; height: 100%; }
-    .chip { display: inline-flex; align-items: baseline; gap: 7px; background: rgba(255,255,255,0.75); border-left: 3px solid rgba(0,0,0,0.55); border-radius: 0 7px 7px 0; padding: 4px 10px; font-size: 22px; color: var(--ink); max-width: 100%; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
-    .chip .ct { font-size: 18px; color: var(--ink-dim); white-space: nowrap; }
-    .chip .cn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .chip.all-day { background: rgba(255,255,255,0.95); border-left-color: #111; }
-    .chip.meal { background: rgba(255,236,190,0.75); border-left-color: #a0561f; }
-    .chip.more { background: transparent; border: none; color: var(--ink-dim); font-style: italic; font-size: 20px; padding-left: 2px; }
-    .day-none { color: var(--ink-faint); font-style: italic; font-size: 20px; }
-    .day-wx   { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 2px; white-space: nowrap; }
-    .wx-icon  { line-height: 1; }
+    .day-wx   { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .wx-icon  { font-size: 32px; line-height: 1; }
     .wx-txt   { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; }
-    .wx-icon  { font-size: 44px; }
-    .wx-temps { font-size: 24px; font-weight: 700; color: var(--ink); }
+    .wx-temps { font-size: 21px; font-weight: 700; color: var(--ink); }
     .wx-temps span { font-weight: 400; color: var(--ink-faint); }
-    .wx-precip { font-size: 18px; font-weight: 700; color: #1f4f7a; }
-    .cal-message { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--ink-dim); font-size: 28px; font-style: italic; }
+    .wx-precip { font-size: 16px; font-weight: 700; color: #1f4f7a; }
+    .day-evs  { display: flex; flex-direction: column; gap: 6px; align-items: stretch; overflow: hidden; min-height: 0; padding-top: 10px; flex: 1; }
+    .chip { display: flex; flex-direction: column; gap: 1px; background: rgba(255,255,255,0.75); border-left: 3px solid rgba(0,0,0,0.55); border-radius: 0 7px 7px 0; padding: 5px 9px; font-size: 22px; color: var(--ink); min-width: 0; flex-shrink: 0; }
+    .chip .ct { font-size: 17px; color: var(--ink-dim); white-space: nowrap; }
+    .chip .cn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; }
+    .chip.all-day { background: rgba(255,255,255,0.95); border-left-color: #111; }
+    .chip.meal { flex-direction: row; align-items: baseline; gap: 7px; background: rgba(255,236,190,0.75); border-left-color: #a0561f; }
+    .chip.more { background: transparent; border: none; color: var(--ink-dim); font-style: italic; font-size: 19px; padding-left: 2px; }
+    .cal-message { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; color: var(--ink-dim); font-size: 28px; font-style: italic; }
 
     /* ═══ UPCOMING WEEKENDS ═══ */
     .month {
@@ -190,24 +183,20 @@
     </div>
   </div>
 
-  <!-- ── Middle: this week, full height ── -->
-  <div class="cell col-mid">
+  <!-- ── Right: week across the top; upcoming + photos below ── -->
+  <div class="cell col-right">
     <div class="cell-week">
       <div class="card week" id="weekWidget"><div class="cal-message">Loading calendar…</div></div>
     </div>
-  </div>
-
-  <!-- ── Right: photo stack over upcoming weekends ── -->
-  <div class="cell col-right">
+    <div class="cell-month">
+      <div class="card month" id="monthWidget"></div>
+    </div>
     <div class="cell-photos">
       <div class="photos">
         <div class="stack-scale" id="stackScale">
           <div class="stack-container" id="photoStack"></div>
         </div>
       </div>
-    </div>
-    <div class="cell-month">
-      <div class="card month" id="monthWidget"></div>
     </div>
   </div>
 
@@ -254,7 +243,7 @@ const CONFIG = {
   stackLeanDeg:     14,  // base tilt; each photo picks left or right at random
   stackJitterDeg:   12,  // ± random wobble around the lean
 
-  maxEventsPerDay:  4,   // chips per day row (plus the meal chip)
+  maxEventsPerDay:  5,   // chips per day column (plus the meal chip)
   weekendsAhead:    5,   // weekends to scan after the 7-day strip
   maxEventsPerWeekend: 4,
 };
@@ -478,12 +467,14 @@ function renderWeek() {
     }
     if (more > 0) chips += `<span class="chip more">+${more} more</span>`;
 
-    html += `<div class="day-row${i === 0 ? ' is-today' : ''}">
-      <div class="day-id"><span class="day-ltr">${DAY_LTR[day.getDay()]}</span><span class="day-dnum">${day.getMonth()+1}/${day.getDate()}</span></div>
+    html += `<div class="day-col${i === 0 ? ' is-today' : ''}">
+      <div class="day-head">
+        <div class="day-id"><span class="day-ltr">${DAY_LTR[day.getDay()]}</span><span class="day-dnum">${day.getMonth()+1}/${day.getDate()}</span></div>
+        <div class="day-wx">${w
+          ? `<span class="wx-icon">${w.icon}</span><span class="wx-txt"><span class="wx-temps">${w.hi}° <span>/ ${w.lo}°</span></span>${precip ? `<span class="wx-precip">💧${precip}</span>` : ''}</span>`
+          : ''}</div>
+      </div>
       <div class="day-evs">${chips}</div>
-      <div class="day-wx">${w
-        ? `<span class="wx-icon">${w.icon}</span><span class="wx-txt"><span class="wx-temps">${w.hi}° <span>/ ${w.lo}°</span></span>${precip ? `<span class="wx-precip">💧${precip}</span>` : ''}</span>`
-        : `<span class="wx-temps" style="opacity:.4">—</span>`}</div>
     </div>`;
   }
   el.innerHTML = html;
@@ -578,7 +569,7 @@ function fitStack() {
   const cell = document.querySelector('.cell-photos');
   // Scale the 475px stack to the cell, then nudge it down/right so it sits
   // off the corner. Tweak STACK_SCALE / STACK_SHIFT_X / STACK_SHIFT_Y to taste.
-  const STACK_SCALE = 0.9, STACK_SHIFT_X = 0.0, STACK_SHIFT_Y = -0.01;
+  const STACK_SCALE = 1.0, STACK_SHIFT_X = 0.0, STACK_SHIFT_Y = 0.0;
   const s  = Math.min(cell.clientWidth, cell.clientHeight) / 475 * STACK_SCALE;
   const tx = Math.round(cell.clientWidth  * STACK_SHIFT_X);
   const ty = Math.round(cell.clientHeight * STACK_SHIFT_Y);
