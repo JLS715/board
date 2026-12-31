@@ -239,6 +239,7 @@ const CONFIG = {
   // If the listing fails, the hard-coded `photos` list above is used instead.
   driveFolderId:    '14txixc0D4DedOmX5VplI60-mVcI4TDLV',
   driveRefreshMs:   30 * 60 * 1000,
+  maxMediaBytes:    25 * 1024 * 1024,   // skip videos/GIFs larger than this (keeps the Pi happy)
   photoIntervalMs:  6750,
   maxVisiblePhotos: 7,
   stackLeanDeg:     14,  // base tilt; each photo picks left or right at random
@@ -547,17 +548,25 @@ const FALLBACK_PHOTOS = CONFIG.photos.map(p => {
 async function loadDrivePhotos() {
   if (!CONFIG.driveFolderId) return false;
   try {
-    const q = encodeURIComponent(`'${CONFIG.driveFolderId}' in parents and mimeType contains 'image/' and trashed = false`);
-    const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,imageMediaMetadata(width,height,rotation))&pageSize=500&key=${GCAL.apiKey}`;
+    const q = encodeURIComponent(`'${CONFIG.driveFolderId}' in parents and (mimeType contains 'image/' or mimeType contains 'video/') and trashed = false`);
+    const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,mimeType,size,imageMediaMetadata(width,height,rotation),videoMediaMetadata(width,height,durationMillis))&pageSize=500&key=${GCAL.apiKey}`;
     const r = await fetch(url, {cache:'no-store'});
     if (!r.ok) throw new Error('drive ' + r.status);
     const files = (await r.json()).files || [];
     if (!files.length) throw new Error('drive folder empty');
-    PHOTOS = files.map(f => {
+    const media = `https://www.googleapis.com/drive/v3/files/ID?alt=media&key=${GCAL.apiKey}`;  // original bytes (videos, GIFs)
+    PHOTOS = files.filter(f => (+f.size || 0) <= CONFIG.maxMediaBytes).map(f => {
+      if (f.mimeType.startsWith('video/')) {
+        const m = f.videoMediaMetadata || {};
+        return { kind: 'video', url: media.replace('ID', f.id), w: m.width || 9, h: m.height || 16, name: f.name };
+      }
       let w = f.imageMediaMetadata?.width || 0, h = f.imageMediaMetadata?.height || 0;
       const rot = f.imageMediaMetadata?.rotation || 0;
       if (rot === 1 || rot === 3) [w, h] = [h, w];        // EXIF-rotated portraits
-      return { url: `https://drive.google.com/thumbnail?id=${f.id}&sz=w1200`, w, h, name: f.name };
+      const url = f.mimeType === 'image/gif'
+        ? media.replace('ID', f.id)                        // full file so the GIF animates
+        : `https://drive.google.com/thumbnail?id=${f.id}&sz=w1200`;
+      return { kind: 'image', url, w, h, name: f.name };
     });
     console.info(`Drive photos: ${PHOTOS.length}`);
     return true;
@@ -589,17 +598,20 @@ function buildPhoto(cfg) {
   wrap.className=`photo-item${polar?' polaroid':''}`;
   const box=document.createElement('div');
   box.className='photo-border';
-  const inner=document.createElement('img');
+  const isVideo = cfg.kind === 'video';
+  const inner=document.createElement(isVideo ? 'video' : 'img');
   inner.className='photo-inner';
   inner.style.cssText=`width:${iw}px;height:${ih}px;`;
-  inner.src=cfg.url; inner.alt='';
+  if (isVideo) { inner.muted=true; inner.autoplay=true; inner.loop=true; inner.playsInline=true; inner.preload='auto'; }
+  inner.src=cfg.url; if(!isVideo) inner.alt='';
   // If we had no dimensions (metadata missing), resize once the image loads
-  if (!cfg.w || !cfg.h) inner.onload = () => {
-    const [w2,h2,p2]=printDims(inner.naturalWidth, inner.naturalHeight);
+  if (!cfg.w || !cfg.h) inner[isVideo ? 'onloadedmetadata' : 'onload'] = () => {
+    const [w2,h2,p2]=printDims(inner.naturalWidth||inner.videoWidth, inner.naturalHeight||inner.videoHeight);
     inner.style.width=w2+'px'; inner.style.height=h2+'px';
     wrap.classList.toggle('polaroid', p2);
   };
   inner.onerror = () => wrap.remove();
+  if (isVideo) inner.play?.().catch(()=>{});
   box.appendChild(inner);
   wrap.appendChild(box);
   wrap.style.cssText=`left:50%;top:50%;z-index:${z};`;
